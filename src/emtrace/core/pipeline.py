@@ -317,25 +317,27 @@ class Pipeline:
     ) -> tuple[str, str]:
         """Resolve a named strategy to (ann1, ann2) strings.
 
-        Port of Perl lines 1294-1304.
+        Port of Perl lines 1294-1304. Each value is the whole
+        whitespace-delimited token after the flag (``--ann1 X`` or
+        ``--ann1=X``, optionally quoted), so database names may hold
+        any non-space character, such as ``+`` in
+        ``minimap.genbank.vi+refseq.abv.1g``.
         """
         strat_str = self.config.resolve_strategy(anns)
-        ann1_match = re.search(
-            r"--ann1\s+([\w.,]+)", strat_str, re.I,
-        )
-        ann2_match = re.search(
-            r"--ann2\s+([\w.,:]+)", strat_str, re.I,
-        )
-        if not ann1_match:
+
+        def _value(flag: str) -> str:
+            m = re.search(
+                rf"--{flag}(?:\s+|=)(\S+)", strat_str, re.I,
+            )
+            return m.group(1).strip("'\"").lower() if m else ""
+
+        ann1 = _value("ann1")
+        ann2 = _value("ann2")
+        if not ann1:
             raise ConfigurationError(
                 f"Invalid annotation strategy '{anns}'"
                 f": no --ann1 in '{strat_str}'"
             )
-        ann1 = ann1_match.group(1).lower()
-        ann2 = (
-            ann2_match.group(1).lower()
-            if ann2_match else ""
-        )
         return ann1, ann2
 
     def _parse_ann1(

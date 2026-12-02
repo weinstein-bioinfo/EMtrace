@@ -153,7 +153,7 @@ xattr -dr com.apple.quarantine /Applications/EMtrace.app
 Each release lists SHA-256 checksums of the bundles. To check a download:
 
 ```bash
-shasum -a 256 EMtrace-macos-arm64-1.0.6.dmg
+shasum -a 256 EMtrace-macos-arm64-1.0.7.dmg
 ```
 
 <a id="building-from-source"></a>
@@ -220,7 +220,7 @@ conda activate emtrace
 Without a clone of the repository, download the file of your release first:
 
 ```bash
-curl -LO https://raw.githubusercontent.com/weinstein-bioinfo/EMtrace/v1.0.6/environment.yml
+curl -LO https://raw.githubusercontent.com/weinstein-bioinfo/EMtrace/v1.0.7/environment.yml
 ```
 
 **Installation time.** On the laptop of the

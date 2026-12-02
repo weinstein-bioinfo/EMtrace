@@ -118,3 +118,25 @@ class TestSetupJobAnnotation:
         cfg.annotation.anns = None
         cfg.annotation.ann1 = "minimap.refseq.vi"
         assert self._dbs(cfg) == self._dbs(cfg, ann1="minimap.refseq.vi")
+
+
+class TestResolveStrategy:
+    """Pipeline._resolve_strategy keeps whole database names, special characters included."""
+
+    def test_plus_in_db_name(self):
+        # vi.chain3 names a '+' key; the old [\w.,]+ regex cut it at the '+'.
+        pipe = Pipeline(EMtraceConfig.create_default())
+        ann1, ann2 = pipe._resolve_strategy("vi.chain3")
+        assert ann1 == "minimap.genbank.vi+refseq.abv.1g,diamond.uniref.vi"
+        assert ann2 == ""
+
+    def test_ann1_and_ann2(self):
+        pipe = Pipeline(EMtraceConfig.create_default())
+        assert pipe._resolve_strategy("vi.2round") == (
+            "minimap.refseq.vi", "vi:blastn.refseq.abv")
+
+    def test_chain3_same_as_direct_ann1(self):
+        cfg = EMtraceConfig.create_default()
+        assert TestSetupJobAnnotation._dbs(cfg, anns="vi.chain3") == \
+            TestSetupJobAnnotation._dbs(
+                cfg, ann1="minimap.genbank.vi+refseq.abv.1g,diamond.uniref.vi")
